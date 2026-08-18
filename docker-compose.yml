@@ -1,0 +1,21 @@
+services:
+  trackr:
+    build: .
+    container_name: trackr
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Overrides .env's DATABASE_PATH so the DB lands in the mounted
+      # volume below instead of the container's ephemeral filesystem.
+      DATABASE_PATH: /app/data/trackr.sqlite
+      # Outbound container -> LAN routing is broken on this host (Docker
+      # Desktop/WSL2 limitation — see scripts/bluebubbles-proxy.mjs), so
+      # route through a relay running on the Windows host instead of
+      # hitting the BlueBubbles Mac directly. host.docker.internal always
+      # reaches the host from a container on Docker Desktop, unlike the LAN.
+      BLUEBUBBLES_SERVER_URL: http://host.docker.internal:8091
+    volumes:
+      - ./data:/app/data
+    ports:
+      - "8090:8090"

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.env
+.env.local
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+data/
+bluebubbles-proxy.log
+bluebubbles-proxy.err.log
+
+# OS / editor junk
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+npm-debug.log*

@@ -1,0 +1,33 @@
+{
+  "name": "trackr",
+  "version": "0.1.0",
+  "description": "Tiered-polling package tracker with Discord and iMessage (BlueBubbles) front ends",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hashking710/trackr.git"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc && node -e \"require('node:fs').cpSync('src/db/schema.sql','dist/db/schema.sql')\"",
+    "sim": "tsx src/scheduler/simulate.ts",
+    "track": "tsx src/cli/track.ts",
+    "add": "tsx src/cli/add.ts",
+    "discord:deploy": "tsx src/discord/deployCommands.ts"
+  },
+  "dependencies": {
+    "discord.js": "^14.27.0",
+    "dotenv": "^16.4.5"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3"
+  }
+}
