@@ -38,6 +38,17 @@ export function carrierLabel(pkg: PackageRow): string {
   return pkg.client_source === "trackingmore" ? "Detecting…" : "Unknown";
 }
 
+/** Human-readable expected-delivery-date label (e.g. "Wed, Aug 20"), or null
+ * if the carrier hasn't given one yet. Plain-text channels (iMessage) use
+ * this directly; Discord instead renders its own native `<t:...:D>`
+ * timestamp (see discord/format.ts) so it localizes per viewer. */
+export function expectedDeliveryLabel(pkg: PackageRow): string | null {
+  if (!pkg.expected_delivery_date) return null;
+  const d = new Date(`${pkg.expected_delivery_date}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return pkg.expected_delivery_date;
+  return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).format(d);
+}
+
 /** The "happy path" journey — only meaningful when the package is actually
  * on it. STALE and undelivered-SETTLED (exceptions) branch off it entirely,
  * so callers should check those first rather than forcing them into a step.

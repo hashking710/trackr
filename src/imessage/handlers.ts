@@ -2,14 +2,21 @@ import type { DatabaseSync } from "node:sqlite";
 import { getPackage, listPackages, removePackage, setNotifyMode } from "../db/packages.js";
 import { getRecentScanEvents } from "../db/scanEvents.js";
 import { addAndCheckPackage, isOwnedBy } from "../packageActions.js";
-import { carrierLabel, progressBarText, tierEmoji } from "../formatting.js";
+import { carrierLabel, expectedDeliveryLabel, progressBarText, tierEmoji } from "../formatting.js";
 import type { Scheduler } from "../scheduler/scheduler.js";
 import type { AddCommand } from "./commands.js";
 import type { NotifyMode, PackageRow } from "../types.js";
 
 function summaryLine(p: PackageRow): string {
   const label = p.label ? ` "${p.label}"` : "";
-  return `${tierEmoji(p)} #${p.id}${label} — ${carrierLabel(p)} ${p.tracking_number}\n${p.last_status ?? "No status yet"} · updates: ${p.notify_mode}`;
+  const eta = expectedDeliveryLabel(p);
+  return [
+    `${tierEmoji(p)} #${p.id}${label} — ${carrierLabel(p)} ${p.tracking_number}`,
+    `${p.last_status ?? "No status yet"} · updates: ${p.notify_mode}`,
+    eta ? `Expected: ${eta}` : undefined,
+  ]
+    .filter((l): l is string => l !== undefined)
+    .join("\n");
 }
 
 export async function handleAdd(db: DatabaseSync, chatGuid: string, cmd: AddCommand, scheduler: Scheduler): Promise<string> {
@@ -25,13 +32,15 @@ export async function handleAdd(db: DatabaseSync, chatGuid: string, cmd: AddComm
   if ("error" in outcome) return `Couldn't add that package — ${outcome.error}`;
 
   const { pkg } = outcome;
+  const eta = expectedDeliveryLabel(pkg);
   const lines = [
     `✅ Now tracking #${pkg.id}${pkg.label ? ` "${pkg.label}"` : ""}`,
     `${carrierLabel(pkg)} ${pkg.tracking_number}`,
     pkg.last_status ?? "Checking…",
     progressBarText(pkg),
+    eta ? `Expected: ${eta}` : undefined,
     `Updates: ${pkg.notify_mode}`,
-  ];
+  ].filter((l): l is string => l !== undefined);
   if (outcome.credits) {
     lines.push(`${outcome.hint} Credits: ${outcome.credits.used}/${outcome.credits.limit} used this month.`);
   }
@@ -57,11 +66,12 @@ export function handleStatus(db: DatabaseSync, chatGuid: string, id: number): st
   if (!isOwnedBy(pkg, "imessage", chatGuid)) return `No package #${id} found.`;
 
   const events = getRecentScanEvents(db, id, 5);
+  const eta = expectedDeliveryLabel(pkg!);
   const lines = [
     `${tierEmoji(pkg!)} #${pkg!.id} ${pkg!.label ? `"${pkg!.label}" ` : ""}— ${carrierLabel(pkg!)} ${pkg!.tracking_number}`,
     progressBarText(pkg!),
     `${pkg!.last_status ?? "No status yet"} · updates: ${pkg!.notify_mode}`,
-    pkg!.expected_delivery_date ? `Expected delivery: ${pkg!.expected_delivery_date}` : undefined,
+    eta ? `Expected delivery: ${eta}` : undefined,
     "",
     "Recent scans:",
     ...(events.length

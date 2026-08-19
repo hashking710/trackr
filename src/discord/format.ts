@@ -78,12 +78,18 @@ function applyCommonFooter(embed: EmbedBuilder, pkg: PackageRow, extra?: string)
   return embed.setFooter({ text }).setTimestamp();
 }
 
+/** Discord native date timestamp for the package's expected delivery date
+ * (renders localized per viewer), or null if the carrier hasn't given one yet. */
+function deliveryTimestamp(pkg: PackageRow): string | null {
+  if (!pkg.expected_delivery_date) return null;
+  return `<t:${unixSec(Date.parse(`${pkg.expected_delivery_date}T00:00:00Z`))}:D>`;
+}
+
 /** Adds the "Expected delivery" field if the package has a known date — shared
- * by buildStatusEmbed and buildNotificationEmbed, which both display it identically. */
+ * by buildStatusEmbed, buildNotificationEmbed, and buildAddedEmbed. */
 function addExpectedDeliveryField(embed: EmbedBuilder, pkg: PackageRow): void {
-  if (!pkg.expected_delivery_date) return;
-  const ts = unixSec(Date.parse(`${pkg.expected_delivery_date}T00:00:00Z`));
-  embed.addFields({ name: "Expected delivery", value: `<t:${ts}:D>`, inline: true });
+  const ts = deliveryTimestamp(pkg);
+  if (ts) embed.addFields({ name: "Expected delivery", value: ts, inline: true });
 }
 
 export function buildAddedEmbed(
@@ -107,6 +113,8 @@ export function buildAddedEmbed(
       { name: "Status", value: pkg.last_status ?? "Checking…", inline: true },
       { name: "Updates", value: pkg.notify_mode, inline: true },
     );
+
+  addExpectedDeliveryField(embed, pkg);
 
   if (extra.credits) {
     embed.addFields({
@@ -173,9 +181,11 @@ export function buildListEmbed(packages: PackageRow[]): EmbedBuilder {
     .setFooter({ text: "Trackr" });
 
   for (const pkg of packages) {
+    const ts = deliveryTimestamp(pkg);
+    const eta = ts ? `\nExpected: ${ts}` : "";
     embed.addFields({
       name: packageTitle(pkg),
-      value: `${carrierLabel(pkg)} \`${pkg.tracking_number}\`\n${tierLabel(pkg)} · ${pkg.last_status ?? "No status yet"}\n_updates: ${pkg.notify_mode}_`,
+      value: `${carrierLabel(pkg)} \`${pkg.tracking_number}\`\n${tierLabel(pkg)} · ${pkg.last_status ?? "No status yet"}${eta}\n_updates: ${pkg.notify_mode}_`,
     });
   }
   return embed;
