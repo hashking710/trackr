@@ -16,6 +16,7 @@
     "dev": "tsx watch src/index.ts",
     "start": "node dist/index.js",
     "build": "tsc && node -e \"require('node:fs').cpSync('src/db/schema.sql','dist/db/schema.sql')\"",
+    "test": "npm run build && node --test",
     "sim": "tsx src/scheduler/simulate.ts",
     "track": "tsx src/cli/track.ts",
     "add": "tsx src/cli/add.ts",

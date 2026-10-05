@@ -76,7 +76,9 @@ function inTransitNextPoll(now: number): number {
   if (isDaytimeHour(localHour(now)) && isDaytimeHour(localHour(candidate))) {
     return candidate;
   }
-  return nextDaytimeStart(now) + Math.round((Math.random() * 2 - 1) * NIGHT_SNAP_JITTER_MS);
+  const daytimeStart = nextDaytimeStart(now);
+  const jitteredStart = daytimeStart + Math.round((Math.random() * 2 - 1) * NIGHT_SNAP_JITTER_MS);
+  return Math.max(daytimeStart, jitteredStart);
 }
 
 export function nextPollAt(tier: Tier, now: number): number {

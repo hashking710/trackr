@@ -109,6 +109,7 @@ Discord and iMessage are thin adapters over the same core: `packageActions.ts` a
 
 ```bash
 npm run dev              # run with tsx, auto-restart on change
+npm test                 # build and run the built-in Node.js test suite
 npm run sim               # fast-forward simulation of the tiering logic, no DB/network
 npm run track -- usps <trackingNumber>          # debug a carrier client directly, prints raw + parsed
 npm run track -- trackingmore <trackingNumber>  # same, for TrackingMore (pass --register to actually spend a credit)
